@@ -150,6 +150,7 @@ Per `research_findings.md`: Beehiiv beats Substack (0% take vs 10% forever) and 
 - Logo + cover (use profile_512 + 1200×600 cover)
 - Description: paste EN bio
 - Settings → Customize → enable: Recommendations Network, Boosts, Ad Network (auto-fill)
+- Plan: creating posts through the API needs **Pro** or **Enterprise** (Beehiiv's API docs, checked 25 Dec 2026). On a lower plan, write the issue in the Beehiiv editor and skip the test publish below.
 - Settings → Integrations → API → generate key (label: "snowflower-engine")
 - Find publication ID under Settings → Account → Publication ID
 - Paste into `.env`:

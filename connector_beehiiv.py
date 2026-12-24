@@ -3,8 +3,9 @@
 Owned-audience platform. 0% revenue cut. Auto-fill ad network at $40-80/mo
 for ~1,200+ subs (covers tooling cost). API key from Settings → Integrations.
 
-Endpoint: POST /v2/publications/{publicationId}/posts
+Endpoint: POST /v2/publications/{publicationId}/posts (Pro and Enterprise plans only)
 Auth: Authorization: Bearer {API_KEY}
+Reference (checked 2026-12-25): https://developers.beehiiv.com/api-reference/posts/create
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ class BeehiivConnector(Connector):
     name = "beehiiv"
     requires_oauth = False  # API key auth
     requires_app_review = False
-    notes = "Newsletter API v2; API key from Settings -> Integrations"
+    notes = "API v2, creates a draft; API key from Settings -> Integrations; Pro plan or higher"
 
     def adapt(self, episode: Episode) -> Post:
         body_html = (episode.long_form_text or episode.description).replace("\n\n", "</p><p>").replace("\n", "<br>")
@@ -47,9 +48,7 @@ class BeehiivConnector(Connector):
                 "title": title,
                 "subtitle": episode.short_text or "",
                 "publication_id": os.getenv("BEEHIIV_PUBLICATION_ID", ""),
-                "status": "draft",  # safe default; flip to "confirmed" via --live
-                "publish_to": "both",  # web + email
-                "subscribers_only": False,
+                "status": "draft",  # also with --live; review and send it in the Beehiiv UI
             },
         )
 
@@ -64,8 +63,8 @@ class BeehiivConnector(Connector):
         if dry_run:
             return self._dry(
                 post,
-                f"Would publish to Beehiiv as '{post.extras.get('title', '')[:60]}' "
-                f"(status={post.extras.get('status')}, publish_to={post.extras.get('publish_to')})",
+                f"Would create a Beehiiv post '{post.extras.get('title', '')[:60]}' "
+                f"(status={post.extras.get('status')})",
             )
 
         api_key = os.getenv("BEEHIIV_API_KEY")
@@ -78,8 +77,6 @@ class BeehiivConnector(Connector):
             "subtitle": post.extras.get("subtitle", ""),
             "body_content": post.text,
             "status": post.extras.get("status", "draft"),
-            "publish_to": post.extras.get("publish_to", "both"),
-            "subscribers_only": post.extras.get("subscribers_only", False),
         }
 
         try:

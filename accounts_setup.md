@@ -213,13 +213,17 @@ Beehiiv chosen over Substack per `research_findings.md`. See section 1.6 above f
 
 - stibee.com  →  sign in with `snowflower.editorial@gmail.com`
 - Workspace name: snowflower
+- Plan: creating e-mails through the API needs **Pro** or **Enterprise** (Stibee's API docs, checked 25 Dec 2026)
 - Settings → API → generate AccessToken
-- Create list (ID auto-assigned)
+- Create list (ID auto-assigned) and register the sender address for it
 - Paste:
   ```
   STIBEE_API_KEY=xxx
   STIBEE_LIST_ID=xxx
+  STIBEE_SENDER_EMAIL=xxx
+  STIBEE_SENDER_NAME=snowflower
   ```
+- The engine only creates a draft; review and send it in the Stibee UI
 
 ### [ ] 3.2 — Naver Blog (manual posting only)
 

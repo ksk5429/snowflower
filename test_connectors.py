@@ -212,3 +212,43 @@ def test_linkedin_request(fake_post, monkeypatch: pytest.MonkeyPatch, tmp_path: 
 )
 def test_linkedin_reserved_characters_are_escaped(plain: str, little: str) -> None:
     assert to_little(plain) == little
+
+
+@pytest.fixture
+def stibee_account(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("STIBEE_API_KEY", "test")
+    monkeypatch.setenv("STIBEE_LIST_ID", "1234")
+    monkeypatch.setenv("STIBEE_SENDER_EMAIL", "editor@example.com")
+    monkeypatch.delenv("STIBEE_SENDER_NAME", raising=False)
+
+
+def test_stibee_creates_a_draft_and_does_not_send_it(fake_post, stibee_account) -> None:
+    calls, answers = fake_post
+    answers += [_Answer(200, {"id": 77}), _Answer(200)]
+
+    connector = get_connector("stibee")
+    episode = _load_episode(EP001)
+    result = connector.publish(connector.adapt(episode), dry_run=False)
+
+    assert (result.status, result.post_id) == ("queued", "77"), result.error
+    create, content = calls  # a third call would be a send
+    assert create["url"] == "https://api.stibee.com/v2/emails"
+    assert create["json"] == {
+        "subject": episode.title,
+        "senderEmail": "editor@example.com",
+        "senderName": "snowflower",
+        "listId": 1234,
+    }
+    assert content["url"] == "https://api.stibee.com/v2/emails/77/content"
+    assert content["headers"]["Content-Type"].startswith("text/html")
+    assert episode.disclosure_text.strip() in content["data"].decode()
+
+
+def test_stibee_reports_a_draft_without_content(fake_post, stibee_account) -> None:
+    calls, answers = fake_post
+    answers += [_Answer(200, {"id": 77}), _Answer(400)]
+    connector = get_connector("stibee")
+    result = connector.publish(connector.adapt(_load_episode(EP001)), dry_run=False)
+    assert result.status == "error"
+    assert "draft 77" in result.error
+    assert len(calls) == 2

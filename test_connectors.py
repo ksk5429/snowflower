@@ -214,6 +214,22 @@ def test_linkedin_reserved_characters_are_escaped(plain: str, little: str) -> No
     assert to_little(plain) == little
 
 
+def test_beehiiv_creates_a_draft(fake_post, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("BEEHIIV_API_KEY", "test")
+    monkeypatch.setenv("BEEHIIV_PUBLICATION_ID", "pub_test")
+    calls, answers = fake_post
+    answers.append(_Answer(201, {"data": {"id": "post_1"}}))
+
+    connector = get_connector("beehiiv")
+    result = connector.publish(connector.adapt(_load_episode(EP001)), dry_run=False)
+
+    assert (result.status, result.post_id) == ("queued", "post_1"), result.error
+    [call] = calls
+    assert call["url"] == "https://api.beehiiv.com/v2/publications/pub_test/posts"
+    assert set(call["json"]) == {"title", "subtitle", "body_content", "status"}
+    assert call["json"]["status"] == "draft"
+
+
 @pytest.fixture
 def stibee_account(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("STIBEE_API_KEY", "test")

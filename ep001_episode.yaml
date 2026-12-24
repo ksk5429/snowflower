@@ -19,7 +19,7 @@ tags:
   - eye control
   - switch access
 
-# Paths are relative to this YAML file's directory (PROMOTION root).
+# Paths are relative to this YAML file's directory.
 # Uncomment when source media exists.
 # video_path: ep001_raw.mp4
 # audio_path: ep001_raw.m4a

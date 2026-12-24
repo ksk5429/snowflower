@@ -8,6 +8,20 @@
 
 ---
 
+## Status
+
+| | |
+|---|---|
+| Stage | The engine was built in April 2026 and works in dry-run. No live post, review or video is recorded in this repository. |
+| Works today | The install, `health-check` and `publish --dry-run` for all 11 platforms. All 84 offline tests pass. |
+| Posting code written, no live run recorded | Bluesky, LinkedIn and Threads (post at once), YouTube (uploads as private), Beehiiv and Stibee (create a draft; both need a Pro plan or higher for this). |
+| Not written yet | Posting to X, TikTok and Instagram. Reading metrics: `measure.py` fills in zeros. LinkedIn carousel slides. The measuring program that `methodology.md` describes. |
+| Manual by design | Reddit and Naver Blog. |
+| Missing | The site `snowflower.tech`, which the disclosure templates link to, is not online yet (25 Dec 2026). |
+| Last checked | 25 Dec 2026, by an AI agent (installed the packages, ran the tests and a dry run on Python 3.12 with the network blocked, compared the requests to LinkedIn, Beehiiv and Stibee with their public documentation); no person has checked this. |
+
+---
+
 ## Two outputs
 
 | | What it is | Why it exists |
@@ -62,64 +76,70 @@ Budget: $30 floor / $90 ceiling per month.
 Flat. All Python files at root. No package structure.
 
 ```
-PROMOTION/
-├── README.md, DISCLOSURE.md, pitch_deck.md
+snowflower/
+├── README.md, DISCLOSURE.md, methodology.md, accounts_setup.md
+├── pitch_deck.md, research_findings.md
+├── generate_report.py, snowflower_strategy_report.docx
 ├── pytest.ini, requirements.txt, .gitignore, .env.example
 ├── snowflower.py            # CLI entry point
 ├── models.py                # Episode / Post / PublishResult
 ├── base_connector.py        # ABC
 ├── connectors_registry.py   # name → class map
 ├── measure.py               # metrics aggregator
-├── connector_*.py           # 10 platform connectors
+├── connector_*.py           # 11 platform connectors
 ├── transformer_*.py         # 5 source-asset transformers
 ├── auth_*.py                # 3 OAuth/login helpers
 ├── ep001_episode.yaml       # source content for episode 001
 ├── template_*.md            # title formulas, disclosure footers
-└── test_connectors.py       # smoke tests
+└── test_connectors.py       # offline tests
 ```
 
 ---
 
 ## Quick start
 
+No account is needed for steps 1 to 3, and nothing is posted.
+
 ```bash
-# 1. Install deps into a venv
+# 1. Get the code and install the packages into a venv (checked with Python 3.12)
+git clone https://github.com/ksk5429/snowflower
+cd snowflower
 python -m venv .venv
-.venv/Scripts/python.exe -m pip install -r requirements.txt
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 
-# 2. Mint OAuth tokens (interactive, opens browser)
-.venv/Scripts/python.exe auth_youtube.py
-.venv/Scripts/python.exe auth_linkedin.py
-.venv/Scripts/python.exe auth_bluesky.py
+# 2. Run the tests
+python -m pytest
 
-# 3. Run smoke tests
-.venv/Scripts/python.exe -m pytest
-
-# 4. Health-check all connectors
-.venv/Scripts/python.exe snowflower.py health-check
-
-# 5. Dry-run an episode (no API calls)
-.venv/Scripts/python.exe snowflower.py publish --episode ep001_episode.yaml --dry-run
-
-# 6. Live publish to selected platforms
-.venv/Scripts/python.exe snowflower.py publish --episode ep001_episode.yaml --live --platforms youtube,linkedin,bluesky
+# 3. See which platforms have credentials, then dry-run an episode (no API calls)
+python snowflower.py health-check
+python snowflower.py publish --episode ep001_episode.yaml --dry-run
 ```
+
+Posting for real needs accounts and credentials first (`accounts_setup.md`). These steps were not run in the last check.
+
+```bash
+# 4. Fill in .env, then log in (the first two open a browser)
+cp .env.example .env
+python auth_youtube.py
+python auth_linkedin.py
+python auth_bluesky.py
+
+# 5. Post to the platforms you name
+python snowflower.py publish --episode ep001_episode.yaml --live --platforms bluesky
+```
+
+Always name the platforms with `--live`. Without `--platforms` it goes to every platform that has credentials. YouTube also needs a video file in the episode; `ep001` has none yet.
 
 ---
 
-## Status
-
-Sprint 0 complete — scaffold + connectors + dry-run verified end-to-end.
+## Documents and next step
 
 **Account creation:** see `accounts_setup.md` for the work-along checklist with handle choices, bio templates, and per-platform OAuth instructions.
 
 **Test methodology:** every device review references `methodology.md` (RTINGS-style measurement framework — Fitts's law throughput, NASA-TLX, Borg CR10, funding-path cost). Open for community review via Issues.
 
 **Strategy & playbook:** `research_findings.md` synthesizes 4 deep-research streams into a 90-day execution plan. `pitch_deck.md` shows the augmental.tech pitch structure (audience-density-first, not subscriber-count-first).
-
-**Working with real API code:** Bluesky, YouTube, LinkedIn, Threads, Stibee.
-**Stub-with-real-shape:** X (deferred to Sprint 2 once paid tier provisioned), TikTok (post-audit), Instagram (post-App-Review).
-**Manual-only by design:** Reddit, Naver Blog.
 
 Next: Sprint 1 — first real publish. Recommended source: `ep001_episode.yaml` (Apple AssistiveTouch primer; free, no hardware purchase).
 

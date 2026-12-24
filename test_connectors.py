@@ -11,7 +11,7 @@ from typer.testing import CliRunner
 
 from connector_bluesky import BLUESKY_TEXT_LIMIT
 from connector_instagram import IG_CAPTION_LIMIT
-from connector_linkedin import LINKEDIN_TEXT_LIMIT
+from connector_linkedin import LINKEDIN_API_VERSION, LINKEDIN_TEXT_LIMIT, to_little
 from connector_threads import THREADS_TEXT_LIMIT
 from connector_tiktok import TIKTOK_CAPTION_LIMIT
 from connector_x import X_TEXT_LIMIT
@@ -152,3 +152,63 @@ def test_publish_goes_on_after_a_platform_without_room(tmp_path: Path) -> None:
         ("linkedin", "dry_run"),
     ]
     assert "disclosure" in saved[0]["error"]
+
+
+# Request formats, compared with the platforms' public documentation. Nothing is sent.
+
+
+class _Answer:
+    text = ""
+
+    def __init__(self, status_code: int, data: dict | None = None, headers: dict | None = None):
+        self.status_code = status_code
+        self.headers = headers or {}
+        self._data = data or {}
+
+    def json(self) -> dict:
+        return self._data
+
+
+@pytest.fixture
+def fake_post(monkeypatch: pytest.MonkeyPatch):
+    """Record calls of requests.post and answer them from a list."""
+    calls: list[dict] = []
+    answers: list[_Answer] = []
+
+    def post(url: str, **kwargs) -> _Answer:
+        calls.append({"url": url, **kwargs})
+        return answers.pop(0)
+
+    monkeypatch.setattr("requests.post", post)
+    return calls, answers
+
+
+def test_linkedin_request(fake_post, monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    token = tmp_path / "token.json"
+    token.write_text('{"access_token": "test"}', encoding="utf-8")
+    monkeypatch.setenv("LINKEDIN_TOKEN_PATH", str(token))
+    monkeypatch.setenv("LINKEDIN_AUTHOR_URN", "urn:li:person:test")
+    calls, answers = fake_post
+    answers.append(_Answer(201, headers={"x-restli-id": "urn:li:share:1"}))
+
+    connector = get_connector("linkedin")
+    result = connector.publish(connector.adapt(_load_episode(EP001)), dry_run=False)
+
+    assert result.status == "published", result.error
+    assert result.url == "https://www.linkedin.com/feed/update/urn:li:share:1"
+    [call] = calls
+    assert call["url"] == "https://api.linkedin.com/rest/posts"
+    assert call["headers"]["LinkedIn-Version"] == LINKEDIN_API_VERSION
+    assert r"mice \(Quha Zono 2, Glassouse\)" in call["json"]["commentary"]
+
+
+@pytest.mark.parametrize(
+    ("plain", "little"),
+    [
+        ("a (b) [c] {d} <e>", r"a \(b\) \[c\] \{d\} \<e\>"),
+        (r"1*2_3~4|5@6\7", r"1\*2\_3\~4\|5\@6\\7"),
+        ("#ad - C# and # alone", r"#ad - C\# and \# alone"),
+    ],
+)
+def test_linkedin_reserved_characters_are_escaped(plain: str, little: str) -> None:
+    assert to_little(plain) == little

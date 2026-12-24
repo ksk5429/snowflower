@@ -1,4 +1,4 @@
-"""LinkedIn Posts API connector (REST, versioned 2024-12+).
+"""LinkedIn Posts API connector (REST, one version per month).
 
 Auth: 3-legged OAuth; scope w_member_social.
 Rate: ~100 calls/day per member, 150/day per org.
@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from pathlib import Path
 
 import requests
@@ -17,7 +18,19 @@ from models import Episode, Post, PublishResult
 
 
 LINKEDIN_TEXT_LIMIT = 3000
-LINKEDIN_API_VERSION = "202409"
+# LinkedIn serves a version for about a year and then answers with an error, so raise this at
+# least once a year. 202611 was the latest on 2026-12-25:
+# https://learn.microsoft.com/en-us/linkedin/marketing/versioning
+LINKEDIN_API_VERSION = "202611"
+
+# Reserved in the "little" text format of posts. A "#" in front of a word is a hashtag.
+# https://learn.microsoft.com/en-us/linkedin/marketing/community-management/shares/little-text-format
+_RESERVED = re.compile(r"[|{}@\[\]()<>*_~\\]|#(?!\w)")
+
+
+def to_little(text: str) -> str:
+    """Escape LinkedIn's reserved characters so that they show up as plain text."""
+    return _RESERVED.sub(lambda m: "\\" + m.group(), text)
 
 
 class LinkedInConnector(Connector):
@@ -79,7 +92,7 @@ class LinkedInConnector(Connector):
 
         body = {
             "author": author,
-            "commentary": post.text,
+            "commentary": to_little(post.text),
             "visibility": post.extras.get("visibility", "PUBLIC"),
             "distribution": {
                 "feedDistribution": "MAIN_FEED",

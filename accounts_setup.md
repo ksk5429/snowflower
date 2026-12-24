@@ -21,6 +21,7 @@ Work-along guide. Each section is self-contained: do the steps, paste the result
 - Register with the dedicated email below (after you create it)
 - Enable WHOIS privacy (free at Porkbun, ~$5/yr at Namecheap)
 - Skip if taken — pick `.io`, `.co`, `.app`, or `.dev` instead
+- The bios above and the disclosure templates link to `snowflower.tech/about` and `snowflower.tech/disclosure`. On 25 Dec 2026 neither was online, so put both pages online before the first post.
 
 ### [ ] 0.2 — Gmail account `snowflower.editorial@gmail.com`
 
@@ -99,7 +100,8 @@ Work-along guide. Each section is self-contained: do the steps, paste the result
   - Add yourself as Page admin
 - **Dev app for API:**
   - linkedin.com/developers  →  Create app  →  associate with snowflower Company Page
-  - Products tab  →  request **"Share on LinkedIn"** + **"Sign In with LinkedIn using OpenID Connect"** + **"Marketing Developer Platform"** (last one needed for org posts; takes 1–2 weeks for review)
+  - Products tab  →  request **"Share on LinkedIn"** + **"Sign In with LinkedIn using OpenID Connect"** (enough to post as a person)
+  - Company Page posts need the **"Community Management API"**. LinkedIn gives it only to an app without other products, so create a second app for the same page, with the same redirect URI, and request it there. It is open to registered organizations only and asks for a business e-mail address (LinkedIn's docs, checked 25 Dec 2026)
   - Auth tab  →  add redirect URI: `http://localhost:8765/callback`
 - Paste into `.env`:
   ```
@@ -107,7 +109,7 @@ Work-along guide. Each section is self-contained: do the steps, paste the result
   LINKEDIN_CLIENT_SECRET=xxx
   ```
 - Verify: `python auth_linkedin.py` (will save token + author URN; for Company Page posting, manually edit `LINKEDIN_AUTHOR_URN=urn:li:organization:<page_id>` in `.env`)
-- **NOTE:** the `connector_linkedin.py` currently uses `w_member_social` scope. After Marketing Developer Platform is approved (~2 weeks), tell me and I'll patch it to `w_organization_social` for Company Page posting.
+- **NOTE:** `auth_linkedin.py` asks for the `w_member_social` scope, which posts as a person. Company Page posts need `w_organization_social`. After the second app is approved, put its client ID and secret into `.env`, set `SCOPES` in that file to `w_organization_social` alone (`openid`, `profile` and `email` belong to the Sign In product of the first app), then log in again.
 
 ### [ ] 1.4 — Threads (~5 min, comes with Instagram)
 
@@ -166,7 +168,7 @@ Per `research_findings.md`: Beehiiv beats Substack (0% take vs 10% forever) and 
 - x.com  →  sign up with `snowflower.editorial@gmail.com`
 - Handle: `@snowflower` (likely taken; try `@snowflowerHQ`, `@snowflower_a11y`)
 - Bio + pic + banner
-- For posting via API, you need Basic tier ($200/mo) — **defer until ready**
+- Posting via API is pay per use, no subscription: $0.015 per post, $0.20 per post with a link (X's price list, checked 25 Dec 2026). The engine cannot post to X yet — **defer until ready**
 - Sign-up only for now; manual posting works free
 
 ---

@@ -1,7 +1,8 @@
-"""X (Twitter) API v2 connector — pay-per-use post Feb 2026.
+"""X (Twitter) API v2 connector — pay per use, no subscription.
 
-Cost: ~$5 per 500 posts; ~$100/mo at 5k writes + 10k reads.
-Implementation deferred until paid tier acquired in Sprint 2+.
+Cost on 2026-12-25: $0.015 per post, $0.20 per post with a link, $0.005 per post read:
+https://docs.x.com/x-api/getting-started/pricing
+Implementation deferred until API credits are bought in Sprint 2+.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ class XConnector(Connector):
     name = "x"
     requires_oauth = True
     requires_app_review = False
-    notes = "API v2 pay-per-use ($5+ minimum); deferred to Sprint 2"
+    notes = "API v2 pay-per-use; posting not written yet (Sprint 2)"
 
     def adapt(self, episode: Episode) -> Post:
         text = (episode.short_text or episode.title).rstrip()
@@ -55,5 +56,5 @@ class XConnector(Connector):
         return PublishResult(
             platform=self.name,
             status="not_implemented",
-            note="X v2 client wiring deferred to Sprint 2 once paid tier is provisioned",
+            note="X v2 client wiring deferred to Sprint 2 once API credits are bought",
         )

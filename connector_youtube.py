@@ -1,6 +1,7 @@
 """YouTube Data API v3 connector — long-form + Shorts via videos.insert.
 
-Quota: 10,000 units/day default; videos.insert = 1,600 → ~6 uploads/day.
+Quota: 100 uploads per day by default, counted apart from the 10,000 units of other calls
+(checked 2026-12-25): https://developers.google.com/youtube/v3/determine_quota_cost
 Shorts auto-detected when video ≤ 180s and 9:16.
 AI policy: disclose realistic synthetic content via altered-content toggle.
 """
@@ -24,7 +25,7 @@ class YouTubeConnector(Connector):
     name = "youtube"
     requires_oauth = True
     requires_app_review = False
-    notes = "Data API v3; videos.insert; default 10k units/day quota (~6 uploads)"
+    notes = "Data API v3; videos.insert; default quota 100 uploads/day; uploads as private"
 
     def adapt(self, episode: Episode) -> Post:
         title = episode.title[:YOUTUBE_TITLE_LIMIT]
@@ -138,7 +139,7 @@ class YouTubeConnector(Connector):
                 url=f"https://www.youtube.com/watch?v={video_id}",
                 post_id=video_id,
                 cost_usd=0.0,
-                note="quota cost: ~1600 units",
+                note="uploaded as " + post.extras.get("privacy_status", "private"),
             )
         except Exception as e:  # noqa: BLE001
             return self._err(f"{type(e).__name__}: {e}")

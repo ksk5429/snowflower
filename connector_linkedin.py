@@ -12,7 +12,7 @@ from pathlib import Path
 
 import requests
 
-from base_connector import Connector
+from base_connector import Connector, fit_with_disclosure
 from models import Episode, Post, PublishResult
 
 
@@ -27,13 +27,11 @@ class LinkedInConnector(Connector):
     notes = "Posts API REST versioned; w_member_social scope"
 
     def adapt(self, episode: Episode) -> Post:
-        body_parts = [episode.long_form_text or episode.description]
-        if episode.disclosure_text:
-            body_parts.append("")
-            body_parts.append(episode.disclosure_text)
-        text = "\n\n".join(p for p in body_parts if p)
-        if len(text) > LINKEDIN_TEXT_LIMIT:
-            text = text[: LINKEDIN_TEXT_LIMIT - 1] + "…"
+        text = fit_with_disclosure(
+            episode.long_form_text or episode.description,
+            episode.disclosure_text,
+            LINKEDIN_TEXT_LIMIT,
+        )
 
         return Post(
             episode_id=episode.id,

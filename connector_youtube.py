@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 
-from base_connector import Connector
+from base_connector import Connector, fit_with_disclosure
 from models import Episode, Post, PublishResult
 
 
@@ -29,14 +29,14 @@ class YouTubeConnector(Connector):
     def adapt(self, episode: Episode) -> Post:
         title = episode.title[:YOUTUBE_TITLE_LIMIT]
 
-        body_parts = [episode.description]
-        if episode.disclosure_text:
-            body_parts.append("")
-            body_parts.append(episode.disclosure_text)
-        if episode.tags:
-            body_parts.append("")
-            body_parts.append(" ".join(f"#{t.replace(' ', '')}" for t in episode.tags[:5]))
-        description = "\n".join(body_parts)[:YOUTUBE_DESCRIPTION_LIMIT]
+        hashtags = " ".join(f"#{t.replace(' ', '')}" for t in episode.tags[:5])
+        tail = f"\n\n{hashtags}" if hashtags else ""
+        description = (
+            fit_with_disclosure(
+                episode.description, episode.disclosure_text, YOUTUBE_DESCRIPTION_LIMIT - len(tail)
+            )
+            + tail
+        )
 
         tags: list[str] = []
         running = 0

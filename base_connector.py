@@ -7,6 +7,26 @@ from abc import ABC, abstractmethod
 from models import Episode, PlatformConfig, Post, PublishResult
 
 
+def fit_with_disclosure(body: str, disclosure: str, limit: int) -> str:
+    """Join body and disclosure within ``limit`` characters by shortening the body only.
+
+    DISCLOSURE.md, hard rule 4: the disclosure is part of the post itself, so it is never cut.
+    A disclosure that leaves no room for the body is an error.
+    """
+    body = body.rstrip()
+    disclosure = disclosure.strip()
+    tail = f"\n\n{disclosure}" if disclosure else ""
+    room = limit - len(tail)
+    if room < 1:
+        raise ValueError(
+            f"the disclosure has {len(disclosure)} characters and the whole post may have {limit}; "
+            "write a shorter disclosure for this platform"
+        )
+    if len(body) > room:
+        body = body[: room - 1].rstrip() + "…"
+    return body + tail
+
+
 class Connector(ABC):
     """Abstract base for every platform connector."""
 

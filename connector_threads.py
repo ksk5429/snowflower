@@ -9,7 +9,7 @@ import os
 
 import requests
 
-from base_connector import Connector
+from base_connector import Connector, fit_with_disclosure
 from models import Episode, Post, PublishResult
 
 
@@ -23,11 +23,9 @@ class ThreadsConnector(Connector):
     notes = "Threads API (Meta); 250 posts/24h"
 
     def adapt(self, episode: Episode) -> Post:
-        text = episode.short_text or episode.title
-        if episode.disclosure_text:
-            text = f"{text}\n\n{episode.disclosure_text}"
-        if len(text) > THREADS_TEXT_LIMIT:
-            text = text[: THREADS_TEXT_LIMIT - 1] + "…"
+        text = fit_with_disclosure(
+            episode.short_text or episode.title, episode.disclosure_text, THREADS_TEXT_LIMIT
+        )
 
         return Post(
             episode_id=episode.id,

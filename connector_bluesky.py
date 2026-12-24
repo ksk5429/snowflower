@@ -10,7 +10,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from base_connector import Connector
+from base_connector import Connector, fit_with_disclosure
 from models import Episode, Post, PublishResult
 
 
@@ -24,11 +24,9 @@ class BlueskyConnector(Connector):
     notes = "AT Protocol; app password from bsky.app/settings/app-passwords"
 
     def adapt(self, episode: Episode) -> Post:
-        text = episode.short_text or episode.title
-        if episode.disclosure_text:
-            text = f"{text}\n\n{episode.disclosure_text}"
-        if len(text) > BLUESKY_TEXT_LIMIT:
-            text = text[: BLUESKY_TEXT_LIMIT - 1] + "…"
+        text = fit_with_disclosure(
+            episode.short_text or episode.title, episode.disclosure_text, BLUESKY_TEXT_LIMIT
+        )
 
         media = episode.image_paths[:4]
         return Post(

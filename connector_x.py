@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import os
 
-from base_connector import Connector
+from base_connector import Connector, fit_with_disclosure
 from models import Episode, Post, PublishResult
 
 
@@ -22,16 +22,15 @@ class XConnector(Connector):
     notes = "API v2 pay-per-use ($5+ minimum); deferred to Sprint 2"
 
     def adapt(self, episode: Episode) -> Post:
-        text = episode.short_text or episode.title
-        if episode.disclosure_text:
-            sep = "\n\n"
-            budget = X_TEXT_LIMIT - len(text) - len(sep)
-            if len(episode.disclosure_text) <= budget:
-                text = f"{text}{sep}{episode.disclosure_text}"
-            else:
-                text = f"{text}{sep}#ad" if episode.disclosure_kind == "sponsored" else text
-        if len(text) > X_TEXT_LIMIT:
-            text = text[: X_TEXT_LIMIT - 1] + "…"
+        text = (episode.short_text or episode.title).rstrip()
+        disclosure = episode.disclosure_text.strip()
+        if len(text) + len("\n\n") + len(disclosure) > X_TEXT_LIMIT:
+            # Too long together. Sponsored falls back to "#ad"; the neutral footer is left out,
+            # because DISCLOSURE.md lists it as recommended, not required. The other kinds stay
+            # whole and the text before them is shortened.
+            short_forms = {"sponsored": "#ad", "neutral": ""}
+            disclosure = short_forms.get(episode.disclosure_kind, disclosure)
+        text = fit_with_disclosure(text, disclosure, X_TEXT_LIMIT)
 
         return Post(
             episode_id=episode.id,

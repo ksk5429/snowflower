@@ -140,7 +140,11 @@ def publish(
             console.print(f"[yellow]skip unknown platform: {name}[/yellow]")
             continue
         connector = get_connector(name)
-        post = connector.adapt(ep)
+        try:
+            post = connector.adapt(ep)
+        except ValueError as e:  # e.g. the disclosure does not fit; the other platforms go on
+            results.append(PublishResult(platform=name, status="error", error=str(e)))
+            continue
         results.append(connector.publish(post, dry_run=dry_run))
 
     _render_results(results)

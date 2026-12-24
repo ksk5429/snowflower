@@ -6,7 +6,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 PublishStatus = Literal[
@@ -43,6 +43,12 @@ class Episode(BaseModel):
 
     target_languages: list[str] = Field(default_factory=lambda: ["en"])
     created_at: datetime = Field(default_factory=datetime.now)
+
+    @model_validator(mode="after")
+    def _owed_disclosure_is_written(self) -> Episode:
+        if self.disclosure_kind != "neutral" and not self.disclosure_text.strip():
+            raise ValueError(f"disclosure_kind '{self.disclosure_kind}' needs a disclosure_text")
+        return self
 
 
 class Post(BaseModel):

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 
-from base_connector import Connector
+from base_connector import Connector, fit_with_disclosure
 from models import Episode, Post, PublishResult
 
 
@@ -23,9 +23,9 @@ class TikTokConnector(Connector):
     notes = "Content Posting API; audit required (5-10d); private-by-default until approved"
 
     def adapt(self, episode: Episode) -> Post:
-        caption = (episode.short_text or episode.title)[:TIKTOK_CAPTION_LIMIT]
-        if episode.disclosure_text:
-            caption = f"{caption}\n\n{episode.disclosure_text}"[:TIKTOK_CAPTION_LIMIT]
+        caption = fit_with_disclosure(
+            episode.short_text or episode.title, episode.disclosure_text, TIKTOK_CAPTION_LIMIT
+        )
 
         return Post(
             episode_id=episode.id,

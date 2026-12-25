@@ -154,6 +154,17 @@ def test_publish_goes_on_after_a_platform_without_room(tmp_path: Path) -> None:
     assert "disclosure" in saved[0]["error"]
 
 
+def test_dry_run_shows_the_text_that_would_be_posted(tmp_path: Path) -> None:
+    episode = tmp_path / "ep.yaml"
+    shutil.copy(EP001, episode)
+    args = ["publish", "--episode", str(episode), "--dry-run", "--platforms", "bluesky"]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 0, result.output
+    post = get_connector("bluesky").adapt(_load_episode(EP001)).text
+    assert "…" in post  # the sample's disclosure leaves no room for the whole text
+    assert "".join(post.split()) in "".join(result.output.split())
+
+
 # Request formats, compared with the platforms' public documentation. Nothing is sent.
 
 

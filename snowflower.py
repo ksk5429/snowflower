@@ -145,6 +145,9 @@ def publish(
         except ValueError as e:  # e.g. the disclosure does not fit; the other platforms go on
             results.append(PublishResult(platform=name, status="error", error=str(e)))
             continue
+        if dry_run:
+            console.print(f"\n[cyan]{name}[/cyan]: {len(post.text)} characters")
+            console.print(post.text, markup=False, highlight=False)
         results.append(connector.publish(post, dry_run=dry_run))
 
     _render_results(results)

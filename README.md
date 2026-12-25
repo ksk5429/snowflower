@@ -13,7 +13,7 @@
 | | |
 |---|---|
 | Stage | The engine was built in April 2026 and works in dry-run. No live post, review or video is recorded in this repository. |
-| Works today | The install, `health-check` and `publish --dry-run` for all 11 platforms. All 84 offline tests pass. |
+| Works today | The install, `health-check` and `publish --dry-run` for all 11 platforms. All 85 offline tests pass. |
 | Posting code written, no live run recorded | Bluesky, LinkedIn and Threads (post at once), YouTube (uploads as private), Beehiiv and Stibee (create a draft; both need a Pro plan or higher for this). |
 | Not written yet | Posting to X, TikTok and Instagram. Reading metrics: `measure.py` fills in zeros. LinkedIn carousel slides. The measuring program that `methodology.md` describes. |
 | Manual by design | Reddit and Naver Blog. |
@@ -111,7 +111,7 @@ python -m pip install -r requirements.txt
 # 2. Run the tests
 python -m pytest
 
-# 3. See which platforms have credentials, then dry-run an episode (no API calls)
+# 3. See which platforms have credentials, then dry-run an episode: it shows the text of each post (no API calls)
 python snowflower.py health-check
 python snowflower.py publish --episode ep001_episode.yaml --dry-run
 ```
@@ -125,7 +125,8 @@ python auth_youtube.py
 python auth_linkedin.py
 python auth_bluesky.py
 
-# 5. Post to the platforms you name
+# 5. Post to the platforms you name. Read the dry run first: a text that is too long is cut. The
+#    disclosure of the sample leaves room for only about 55 characters on Bluesky
 python snowflower.py publish --episode ep001_episode.yaml --live --platforms bluesky
 ```
 
